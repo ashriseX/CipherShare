@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+
+# Key files and packages made while trying the program out.
+# (Real keys live in the CipherShare folder of your user folder, not here.)
+*.cskey
+*.cspub
+*.cshare
+*.cshare.txt

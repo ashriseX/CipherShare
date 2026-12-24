@@ -1,0 +1,173 @@
+{
+ "note": "Made by the single-file CipherShare (legacy/CipherShare.py). Test data only: these keys protect nothing.",
+ "text_b64": "Q2lwaGVyU2hhcmUgY29tcGF0aWJpbGl0eSBmaXh0dXJlLg0KTmHDr3ZlIGNhZsOpIOKAlCDDh2HEn3LEsSwgMjAyNi4KVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4K",
+ "binary_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AP8AIGVuZA==",
+ "keys": {
+  "shift": 7,
+  "vigenere": "LEMONS",
+  "transposition": "ZEBRAS",
+  "hmac": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+  "aes": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+ },
+ "passphrase": "fixture passphrase",
+ "fingerprint": "5662b22f8e06c93e0e0c6e1f902dd87b1cda793b8cbda859e69f5e218d4886db",
+ "public_key_file": {
+  "magic": "CIPHERSHARE-PUBLIC-KEY",
+  "version": 1,
+  "owner": "Fixture Owner",
+  "created_utc": "2026-12-23T19:09:33+00:00",
+  "mlkem768": "l5vNHMNH40vLBSCkO5B/niOt+XF0QLkCeXIg4uHPQga8hsfLmoNp1VaHcPeENAaLMRSKlXopSxQs18eE8vUP9syqCmZv3WJOBPUhzmt/Hmh+oCnMtAZx+IAT+BGp7xoDXYaF+jC2PUHJrBu3JlDMWocqmpQpu+IhSzkLsQZ6xrFrGVeIbMah+MEaZBYWtzCwrctyaEAll6sWtXs9oPcmADqXiiyrAKCgXNFwKdyRcVFGKnqYzkIxiSWhKSxwZQQb83CpLRFg1rtBUDzHNGaNcvWci7pabhe5LTSVhPMM9oTBIbk/bCiGTHeA3hu6rOMnBBSug9oEMuwDXyh24lBO9gemhzSQr5laZ7hrEMlFwXeyZgNp69gHwKWsLfVFjQSdhGEExXACk9ePzotZgTZb/JLKG2i2F2piyPZ1ugtNmXRtMRki+oc7x6ma5Uq6stO+IHh/sxk2euMLSho3c7Z15hFXL3AI0Ec4ZigegMdnnrC/7ka/mazHbGW3ouR1l1CO7MPNJosZ4Ui16Kcl0/RIp2lQdrRVUOtoipyIEFVZaZCpYuoPXfOYsrFt6bYJsGaKPPAoXGlP2PhvnsgH3lR9QlAmW3UpqiC/tWg8V0oF+rKyxwYzpPNa4FFDbRF5iipxw8O9f+w9hOIlexWATXBDikasLowVtxExZJxYRyeDvUR18BPFOEKWMYQCM4uwjpYa8PeqwSdsHTJGhrKm+Sa5R7Si4cppqYsWlZpUG1E9WoqGUfk56yqARPQtzdFrlqG5ZPl5orixJJVqlfZlesRVu6qadQFCzHwD7iHAC2mqy/BOc6TFP0VmDwiy/SYqIGB5woOCowFS5ZnLYPewfLeNyKNtzLKVd6iKsfhFYoq8hkQ8HCQRsJkf5hO5s3dR3shovMdc/ViDjxYrAObDI0e6CvqskTYGLRFHehAIr+sCgRw3DCY5eEHMynl9bxNPd+R0elWN08IN0Iw4mBa9inQOsTLMfveZnTePIAITrBFHyEGYVmmFwlR3LmupWmxXyBtHTnsD/nO4OtSCTEBwTpUGepsidAYUfJB6GCeAIqRaz2VzkeGu1aVRZhE4zFw5Q8a/MIyhI6MqnTjOlKS4RzOgagxBrRGwnWhI93C0JDMSi/qrHbGq9uGSQBtWyVlYz+K32NszytaSykevcHkwbSmVMxJxtGFBGRVrlVcRjEmU1rZsZdQ4ATkSL1S905JcOexWTaZggvVqHQsy1NQcDrkXLEQVZGmERaFMOAPIB0BhIpy2byJDKAg6YCYnX6Vid+UsmTB7NbIsqFYPsSfL3UdzSbt6OoCffVQi1NdGkZF65isbshIvZlFOhhASAEp3/wmkKmBP1EV1bWEP9eU41bphWbcrBTe4UauWbEMKQiVo45xCx+iH5qlIf7lq+porgbFrcdLCkuhUnmfLg8kL22Bjf3ddzaeXHIp3UyqdHCmQegJKIcMy8IMD/lp8rxiTb2kaGtxBsicGbrW4Z1bH4Opa40drRrkmyKtGUKWqLGBn3mMfmKRDoroVMOk5ZhKrrVsbriK9PTCJqKbYpPhNFP4h/FbxkWK2JnzRyhhuDWDvC1w=",
+  "x25519": "3CY1oKvsnQgIi4kD8VdYiTCBJXeTVRidN2hQ1veGiWM="
+ },
+ "private_key_file": {
+  "magic": "CIPHERSHARE-PRIVATE-KEY",
+  "version": 1,
+  "owner": "Fixture Owner",
+  "created_utc": "2026-12-23T19:09:33+00:00",
+  "fingerprint": "5662b22f8e06c93e0e0c6e1f902dd87b1cda793b8cbda859e69f5e218d4886db",
+  "kdf": {
+   "name": "scrypt",
+   "n": 32768,
+   "r": 8,
+   "p": 1,
+   "salt": "uEFEkosH/N4R7WOou90jAQ=="
+  },
+  "nonce": "GxnlzWr0ff3A1gnf",
+  "sealed": "evMwmUVZQ4lDDQHsxBLgVAXvfyk0gh7dIcRxBVJ9s1Vu9k7exAsZ11EdfrWD2rScl3utyPWi4enOWFBNoF3Q+4yr2scGA5QY1TgwbhgCiW9i+dFi1AWlieZoV6GM+wW4dbjyv28bgn2DEVjRDyDJ0w=="
+ },
+ "packages": {
+  "HYBRID_V1": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 2,
+    "algorithm": "HYBRID_V1",
+    "encoding": "utf-8",
+    "original_name": "fixture note.txt",
+    "original_bytes": 114,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "Educational classical encryption",
+    "wrapped_keys": {
+     "salt": "L7F++8q8KFCk/9ZUH0cWXg==",
+     "nonce": "VXRkAbz6pmscV0sN",
+     "data": "dLu3x1oWz+w8/SRHBq1333EEStjJ8gNirOaAl/sLxjQEBMl/7SDxrEhbAJO1+0nweadUNbj1qDKaKA6hJyeASHCKTZJ9O6hJ"
+    }
+   },
+   "ciphertext": "eXl2ZHENeSBtMndqaGN6engKaXR4dHh3w69xdDJOZGhpayB2enRzZ3QgcXRzw4cgCm5jZ29sZXpjbWlldC5xw6nEnzBnd3IgIHN0LnEgbm5vCiDigJTEsTYgICBwb3AgVUtiaHhvWWIgLC5idGVneiB2",
+   "plaintext_check": "UiKxcyOgtWz5Gknt+hQOAapfZ2LpDhuQ/wldKu4P1fk=",
+   "tag": "7dhtdfNXk3xf5tcsHKyMmU8auC3XV0lgnvR+xTqWxsg="
+  },
+  "CAESAR_V1": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 2,
+    "algorithm": "CAESAR_V1",
+    "encoding": "utf-8",
+    "original_name": "fixture note.txt",
+    "original_bytes": 114,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "Educational classical encryption",
+    "wrapped_keys": {
+     "salt": "G7BPin4V0S8ipFY6hbDuNA==",
+     "nonce": "RId/RnSRLRxl+9Y0",
+     "data": "YbF8B66Ja8LDEh8bha5/QT2YpZ1bhGnJkPKLpRv+MryiC4xJEVTjAMDk+EXSNvawjsovr88s3Y1bqaxw"
+    }
+   },
+   "ciphertext": "SnB3b2x5Wm9oeWwganZ0d2hhcGlwc3BhZiBtcGVhYnlsLg0KVWjDr2NsIGpobcOpIOKAlCDDh2jEn3nEsSwgMjAyNi4KQW9sIHhicGpyIGl5dmR1IG12ZSBxYnR3eiB2Y2x5IGFvbCBzaGdmIGt2bi4K",
+   "plaintext_check": "UiKxcyOgtWz5Gknt+hQOAapfZ2LpDhuQ/wldKu4P1fk=",
+   "tag": "tKg7jt5PVst7OI2SSTEBaT8zLzXs4+cjhspvOgJbs48="
+  },
+  "VIGENERE_V1": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 2,
+    "algorithm": "VIGENERE_V1",
+    "encoding": "utf-8",
+    "original_name": "fixture note.txt",
+    "original_bytes": 114,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "Educational classical encryption",
+    "wrapped_keys": {
+     "salt": "TkcdjMJyQb4LnWL7nLQDGQ==",
+     "nonce": "PvQcfoyMOFazWI0d",
+     "data": "C/icoB7FoBY31s7BjIwbx7cdBbF7y3ZHTE9oyi6Dy/8e7p8b1T+A5zqgeSE3tj5Mr67QJqgZwRD40T8wSCfW+VIw"
+    }
+   },
+   "ciphertext": "Tm1idnJqRGxtZnIgdXpxYm9nYW1teHdncSBxbWpoaGpwLg0KUm3Dr2pyIHVsasOpIOKAlCDDh23En2bEsSwgMjAyNi4KR3pwIHVnd3BjIG12YWthIHh6YiB2aXpoZCBzaHNlIGxzaSB4b21xIG9zcy4K",
+   "plaintext_check": "UiKxcyOgtWz5Gknt+hQOAapfZ2LpDhuQ/wldKu4P1fk=",
+   "tag": "jb2zbIgtoWHVw6zrb0MIS1u7QFvQh5xx0krXlHDZIwE="
+  },
+  "AES_256_GCM": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 1,
+    "algorithm": "AES_256_GCM",
+    "encoding": "utf-8",
+    "original_name": "fixture note.txt",
+    "original_bytes": 114,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "AES-256-GCM authenticated encryption"
+   },
+   "ciphertext": "FpHzjlNyhlR5UtzGa/gUw2YeJWjNEo7gUZPkCdc3gSeRaml9r+CVl0naKBGZBtrYZlLAPMLRjXEI9GYM23yI/lRPnc10t6/ZXXNO8t9PObh21/lA90Ucbfxsm99rpm+oZptE1ZvC5aUwX1P1DHg/lnMx",
+   "nonce": "v+twUEMFd9zxVY4+",
+   "tag": "2HMvFBRgn0VdBbm4TGIKGQ=="
+  },
+  "MLKEM768_AES_256_GCM": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 3,
+    "algorithm": "MLKEM768_AES_256_GCM",
+    "encoding": "binary",
+    "original_name": "fixture image.bin",
+    "original_bytes": 775,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "ML-KEM-768 key encapsulation with AES-256-GCM",
+    "recipient_key": "5662b22f8e06c93e0e0c6e1f902dd87b1cda793b8cbda859e69f5e218d4886db",
+    "kem": {
+     "mlkem_ct": "1cA6ZEPzGQu63oZkIglUG9bT/CJqU+2DVFyEtADgyvtOEItGj9Os7Bu4Kw1TbIO2xl35Ep9jl9K4/F5dWcrmv3Kzv9VdYxeEcgg2JmVbDO1Or2sIs2STK4QfWD4+PAMvLKIIW7BP3nR4VNi4NTTDI7P7c55HRTFLm8eFyOaiLI+gp+PyKsy2gX4it63vD+aaAI6jRWynCynAipd037bJ2VqeSk77VPE3tSGdofhZlKxFMdA+ncPzQnQOqN7VfA3VKk9DaQlT3MznGPO0og0OAlUWqYPO0KsekjGb/A8Y+NdFd1JEG9Ym/WxBlt0MxpYujLOhDWegMqiA8qJz2mKsrmmc+3ihsqvmWWfwNhsHouE81Gxja8Fer/OfYHNMH/OqW1FFe2r6/GlPjFtLTNm21ymYUG1lI+BmLFv+ukGdX1GCe/Zz6WT1JFo4pp48Qu/xxB2hj+lVsOkxLC+wDc4n+vSuETE6INx2pTZdzGKVfVLwXpVECRdnoRm/wYBBjRPEyGE8RuV2ZA8NsbHWj+o75iPAwke1ijEsBOV+Brbd9pRcbXpt4uvDmXVrVoqcvqjfjoqk/qc/4CtFsws2I+n2rTZNWkNREIc9U7FTnsANPoMJ/8to/JTD5lHzYZlo3Uh+GHEy5kJlYdnLNBAI2nxWz2iEYjKKt/lxtZYxZzGumqKuuqnFbxqsi5aq7ysUJNCpi4qkozHGFtW70N9vvG1DnzNbDX9mOulmAy+CA7Nck0booddekElQlpGBr3BxMqm7xtXaRtu0lBc8VvegyYL3ISkf/i3xvSsE+BG6MGlnMeOXlSQJBRx1ry/e/gb/labYqNiaqttfZCXRSBfGIsxghhr4rrp8peIfjJEfAi++5JxKgQZ2PtmcButbErctLceEpUbDAwqxuIAVMw+C5fy9BHh5LAJQA/KMge9j32ml4z92BkaM357SvVkX8PLhMDTU6W0vPE2oUKA57gfDBrkurc2vO3XUS6Z4pwIqUk7dYyVp9vfu0FvX1XoJEx1whyLjg9KDDpuJNVX7WCU110RNoREmxa/l6Gs+S61A/S0q+ie3/S3ksJypiptqQS7eaJq5/dCOoFGn2IGB2fqELKAA5aTmJE9H8VdEFjrLXZbawBAH/xSrnIXcuMC9sjxLqQNghKwGtC86HSAdrT69zLbQW3nkcQpcHcpGi1b85YeiTxBFthhZl4rEVoRe3fu4oQUVA7eKOKjJpcstpRhAgVI4sKbMekHDHajgo95g4rubLEUHl/p/hO/e73l0qwjN94qjH/O9tMroMnHRiCDXsSsWHwQ7Tm0TcwIQdMghovyt+CYh+ezzs6YMdHpuurXZPrMG7XvJarca3JSDn8qXtyoNeF1XKt2jWrJFO1bCOO2ZW/LuaqmzYtbeoON1xx8YoGx6RphG/stWq4pbSRJJcE1EFYuIKqFTqz4JI/TMGK6S+jw=",
+     "nonce": "BGFBCdYhDP59t4OC",
+     "wrapped_key": "Ne+en5H7wMktIC8BNood1Lyo4RWvBda4P1uP0JcWVqkFt/YmaXZXEV3g0mVvZuox"
+    }
+   },
+   "ciphertext": "wSrJcfqFSCGAvZLgsXHE+l0v6NdEG4lJmw6KsGxv8G4oPnHQMUPy0KBSjf9AbLqawQCVho2qjKc5HpZ6UwcDILsyuRBtAV6NjlFkB3nehIoGpXSYKsJgjF70nFD0Q6/Sr2+iSPOH6S2ra7m/i9VPmaroWB3F8cb8ydJZKeGuc1TNfAIRPTxBO6kPxo0XYsyLuF2Q0eGHzWav3+ZNMs6v+jn76pqJ0otBn8Rcl9FqmPx4k0lXdpPk8sZ3zH4LQkSw7HKFBRKaX0I5KjJSUxC3nrEICLsoH8fyqs2jhiqn9JHrgFAQP8utIBsFIjgkCSUWbJNI5pJOMpbye+IT1w314vRBd98MiuuXHjKb3HSDTgx1rDIQDq4n8U8GhPxMqq0/9OPfs0OcYwQFoqvHih0ZSia68X+N4czMCYjClr3vwFRmlAZ3LCnnuKs1yC51yS0euKMgZzAA7MejkwTjltTI7a8Sxo2zI/DhGnQYIwDO7e5DtOU88uzz5v+TYsg7px64mF8p5XC3izDo7lFr80Np7w2foi5XH8XUGWG8qPztZFWPcrU4lnlPf6vgvdcJ/ZxDmi6E1riNpjEuDO1Ojf+chQvlFi6UBOPejO/rT6i/KC83F7sin2Y2t98+qrS1YFadHKvj1N9cB+1osZ2k+IuI7euUiVm0qlM4quHjM2s01O+oa1qYfx1+7yTsUc7bs7O5c4Md9Qkr0IQGSQSMLy15dk8rBO9yt9Tae76JRdkrybmw6ngkQChnXzVGhQTFPtNWfahX8mG+KAjL8QUzoyoPt89f7iYp5Q5KQ+mj8PXIyabwr8h3KYbx3VBsaBCmLXT5tPSlwFgEGkrynmUHmOcjv+zNw9y1d+WYk3Y0erx+aTArhaOWXDQamHcCxnE/eXchqzL7xu8vukjfOn2HNhXQGcWpVHk3Umw6nMMP8F7gQv8UmazRvui+QTbiFLL8CLYomCsx02A4BJ2IqEuE4OisRHkacAWHXLRj/WgK4/N3VfxoqM9kd/sebtnccpZkXl4PBXK7vw2O4g==",
+   "nonce": "VCJUldanOBuXJhkI",
+   "tag": "Mg9Lm2incpysoY8aCNsAYQ=="
+  },
+  "X25519_MLKEM768_AES_256_GCM": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 3,
+    "algorithm": "X25519_MLKEM768_AES_256_GCM",
+    "encoding": "binary",
+    "original_name": "fixture image.bin",
+    "original_bytes": 775,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "ML-KEM-768 + X25519 key encapsulation with AES-256-GCM",
+    "recipient_key": "5662b22f8e06c93e0e0c6e1f902dd87b1cda793b8cbda859e69f5e218d4886db",
+    "kem": {
+     "mlkem_ct": "wwp2BgW+jSuq6pKZiRhhXgds1l6My1XvpwFNeutEmqYcFJYsTqnKxneVrtBs1zj9oZ6/1nVZIGbMWEDM91hBiedFoOoLwmSLQS74J7H5WzCpLOd9WpD2DiDqM+fooU5pqWcNYbIeaYUVYwn/ZSi+pa3YsCNPqMBQuNrs5YdBNCObbj9DhDD9s0iWafwn59ULM/IbyKF29mbDaaY1pV46u+o1gbrGZbIOyTkv7d7V1hYk/p0l7v6UUSJL/P+bT6+COXipMuigJjTg0RCtPKbegshGuiOQiiC4vn54Z+D8WQQCJWrkaSzJu83VA0PtNSmAT2C7FGhjTUfgj4aPxxVM5um76wz82WTwuV+2YZtQeKNoq5CqNhHlsrjkY1lT7jSPOHW3Nc1QgiZ+yw2tyG1NpIWXrjNL5PDPfChXnba1nufQubzpJHFqRR3tpGczTXZ1mcU7Q2QKw7ZMIvpwUyVf0/zF0VQgk1UjgFGBGn65TJpYROn7K5QAeLlPxpoDSe5o2EL4BRJIoQDvK0G5FRDEOdHUfGMxDqKnuBXq1Kpjx7Aq8ALv3H+6M3c3U9xRLL4xGK4b8DQxbnGa18UDdQocjMIDfowEcI1joXWHv6lLklOdbm2yx3ekcmkW95lPV8vFdGRBkPpb/2PzmgwDLqTMZP7vcKJp0HL1U9crIAlnYBhP9MH28G1x6K7k9uX/7Mf4SW1+NRIgoDVB8q7vuKjI3Y1+QXvp2q31T+LA+glBfWFDZIsGLMGP1sNVnlJY2+Y7SouaObHjZTACzo90THQvDQ+koMcbegn8TRclEXTZxmweFtvKPcY0My8JWC/cqXT143hIIu6CbnzKe4MsoDFTlySfBGTx8Lsgw5UrGKUzjuHymkYxdUVxhZiggBvT+ma0pkg+4k8IH0pRKPg8ijszNiz+Dijn6okJ9nP1xYblsjWV33eOIzRQpWUOzhKN45/H/TOEfDBgeJfOerDJF8NQurFpLzgjP2lpIpBKZJWSEOCyJ945o+0Z7N+3RX81ZOffBf/zocwnZ7zxLoZINgLBSvvA1lQWNoS5JD/U0j4fmBVD5e8wtWzUnd7DZ3dC9AsFj/1y5vfCclFtRleTm1v33eIjm+aRevUgh53p5j2iQuH4j16G97cnah5jGsv2upZ1IT/DD+nAKLaErSrjooyv4OAsLlFy5ajZjSGnpOn1ihwK0wyFka165gU2RmheMrRmAommUC6P/xeMJgIa4ezp4DLN9+pOUF1NXWWO1GItpSxQSnhGuwyYshbOmoJNCFHFQfwx4UvoSfp/d1I4RWfqo1T4jKTOyZAwsaMGEI6LHACD0I7h4vuaXgHQ0SRh3YIDHhCDrzX9iz8a+EESGjczpLdtP3NthUV0ZeEXJj9ciB0+i5b9jhmFMkV8jc7iQvP7WGi3ducAcgO20LKoP2pn6mdWYo9nPeMiBEaHA7sEgZQ=",
+     "nonce": "yV4nR481D8jiQ6X2",
+     "wrapped_key": "KwbzXDesCt4iY0ggP+c8kxp4HKMNkgquC46GVUXx6XcJKatkPMxMbp/YRt868893",
+     "x25519_eph": "euBGb2germC75IYJXG0YxMGdBnJ4VrNAf6uuHWg10Q4="
+    }
+   },
+   "ciphertext": "YLyvXaU8EUL3qBriBZx2P8qFrYPWAMt6Bxbg76AVJb3DsHLR+YxlORUtGo/Soi91xk/46qnJtb/0j9gtzK/aBtCAetKuMPOoUoNL6215/Am62Ph2nx0cdc4jOtCkYp4JNgpcjpS7hmxT0ksaJR84TPh+wt247mMXwjA0no1BOZmlmOyj3iAEMi2EWwd0BaSeMFM9m0ECfcGrTXcpboQNfdJps7Y1/rovoLvRjQHwS1813E5E245zlgLUp+j8DbLEmYUHMzMyNDDr0ws82ehvRFsgEthbIpESa2QgyC5rpb/3+Ex0U1wKdLJG11MPgVAQz0CR7eK1yqhOZAanXnNmXjJWCl5dSV+KxBbqBmz4844fkeUOgB2LzPUoVWyHRHnjIQ5FB4Tmd9OuT1MmpUe9kmtl9yHY/Stqzn+H4a6DBWOpjvZFGb1BiTdbizvKce2seUH5D48qKpNG0fL3YYNtpQ9bF7uZaIN3l8d1Rk7wqTbcWCH8neescp2m4jGf7eH9Y7MGyYkcyRQyEBMqx5yo/Kk2p5+twZQu07b6GsIBsng0RmGTlLQnYk9T235wlopAtv7jbWJFk911n9lipTXUK1ZbReozDyjwUMcXyv4yADuJKjtE7xdDWiGHuh1IHLs4+97A1wfdX2K1qtWmfwQwMHI2TwiU7R9kf/PzO2PMv+ZL4wQJe7gXKId/wNlBr0jZ7jvqoSIqsDUq14/3WQl66W+u7mUuLEtyz37Plok8o+rRDi44I1LP6JFtOVsAnjB3REva/KNuqZllN4LnWhe1crUnV1h1a9OEDe5Pn7SBQ4oPR4y3lf6R8WteQ4246RQ/ckXwfgtkU5cPfwaXdMUgV+5CkR7h0Jv+gW/O02j2e5QC06tl4pcgZmqzSULMdNh8g4lQRC0OWyzlC0Udy12euyLgxhKXlP9fIge//BJ3qsSq74EnS2UFp4a1TTCACWTmZTqes4MIg5mVgJ2zw4doNLcbAwoEUT7GpaxmPdF2jDX6V8+tvQYYEXUDm6eO+0QIws7u1Xv5ew==",
+   "nonce": "cc7V43q+apmrxytW",
+   "tag": "lMxOB3skgfU7DYk1qRdiDg=="
+  },
+  "LEGACY_V1_HYBRID": {
+   "magic": "CIPHERSHARE",
+   "header": {
+    "version": 1,
+    "algorithm": "HYBRID_V1",
+    "encoding": "utf-8",
+    "original_name": "legacy.txt",
+    "original_bytes": 114,
+    "created_utc": "2026-12-23T19:09:33+00:00",
+    "notes": "Educational classical encryption"
+   },
+   "ciphertext": "eXl2ZHENeSBtMndqaGN6engKaXR4dHh3w69xdDJOZGhpayB2enRzZ3QgcXRzw4cgCm5jZ29sZXpjbWlldC5xw6nEnzBnd3IgIHN0LnEgbm5vCiDigJTEsTYgICBwb3AgVUtiaHhvWWIgLC5idGVneiB2",
+   "plaintext_check": "UiKxcyOgtWz5Gknt+hQOAapfZ2LpDhuQ/wldKu4P1fk=",
+   "tag": "RJN2ojxApTofJ7zR/31QpAfaltuQ8+hDLpT9tNkUEaU="
+  }
+ }
+}
