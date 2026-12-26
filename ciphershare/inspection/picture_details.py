@@ -56,7 +56,9 @@ class PictureDetails:
 
     def _number(self, field) -> int:
         kind, _, raw = field
-        return struct.unpack(self._order + ('H' if kind == 3 else 'I'), raw[:2 if kind == 3 else 4])[0]
+        if kind == 3:                   # a 16-bit number
+            return struct.unpack(self._order + 'H', raw[:2])[0]
+        return struct.unpack(self._order + 'I', raw[:4])[0]
 
     def _text(self, field) -> str:
         kind, amount, raw = field

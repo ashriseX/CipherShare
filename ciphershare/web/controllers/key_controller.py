@@ -24,9 +24,18 @@ class KeyController(Controller):
         store = self.services.key_store
         own = store.key_pairs()
         mine = {public.fingerprint for public in own}
+        contacts = []
+        for contact in store.contacts():
+            if contact.public.fingerprint not in mine:
+                contacts.append(self.describe_key(contact.public, False, contact.verified))
         return {'own': [self.describe_key(public, True, True) for public in own],
-                'contacts': [self.describe_key(contact.public, False, contact.verified)
-                             for contact in store.contacts() if contact.public.fingerprint not in mine]}
+                'contacts': contacts}
+
+    def _list_with(self, extra: dict) -> dict:
+        """The key list plus a few more entries, for answers that show a change."""
+        answer = self.list()
+        answer.update(extra)
+        return answer
 
     def create(self, inputs):
         owner = inputs.text('owner', limit=200)
@@ -35,7 +44,7 @@ class KeyController(Controller):
         self.services.log.add('create key pair', 'ML-KEM-768 + X25519', 0,
                               details=f'fingerprint {public.fingerprint[:16]}'
                                       + (', with signing keys' if public.has_signing_keys else ''))
-        return {'key': self.describe_key(public, True, True), **self.list()}
+        return self._list_with({'key': self.describe_key(public, True, True)})
 
     def import_file(self, inputs):
         """Add a key file: a public key becomes a contact, a private key file one
@@ -48,13 +57,13 @@ class KeyController(Controller):
                 return {'needs_passphrase': True, 'owner': summary['owner'],
                         'short': summary['fingerprint'][:16].upper()}
             public = store.import_key_pair(text, inputs.text('passphrase', limit=1024))
-            return {'kind': 'key_pair', 'key': self.describe_key(public, True, True), **self.list()}
+            return self._list_with({'kind': 'key_pair', 'key': self.describe_key(public, True, True)})
         public = PublicKeyFile.parse(text)
         if store.is_own(public.fingerprint):
             raise CipherShareError('This is the public half of one of your own key pairs; it is already here.')
         contact = store.add_contact(public)
-        return {'kind': 'contact', 'key': self.describe_key(contact.public, False, contact.verified),
-                **self.list()}
+        return self._list_with({'kind': 'contact',
+                                'key': self.describe_key(contact.public, False, contact.verified)})
 
     def verify(self, inputs):
         self.services.key_store.set_verified(inputs.fingerprint(), inputs.boolean('verified'))

@@ -96,24 +96,43 @@ class RequestHandler(BaseHTTPRequestHandler):
             return self._presence()
         if not self.server.api.has(name):
             return self._refuse(404, 'Unknown request.')
-        if self.headers.get('Content-Type', '').split(';')[0].strip().lower() != 'application/json':
-            return self._refuse(415, 'Requests must be JSON.')
-        if self.headers.get('Transfer-Encoding'):
-            return self._refuse(400, 'Unsupported request encoding.')
-        try:
-            length = int(self.headers.get('Content-Length', ''))
-        except ValueError:
-            return self._refuse(411, 'Missing request length.')
-        if not 0 <= length <= self.MAX_BODY_BYTES:
-            return self._refuse(413, 'This is larger than CipherShare accepts.')
-        body = self.rfile.read(length)
-        if len(body) != length:
-            return self._refuse(400, 'Incomplete request.')
+        body = self._read_body()
+        if body is None:
+            return                       # the request was refused
         try:
             payload = json.loads(body) if body else {}
         except (ValueError, RecursionError):
             return self._json(400, {'error': 'Invalid request.'})
-        del body
+        del body                         # may be large; the parsed form is enough
+        self._call_api(name, payload)
+
+    def _read_body(self):
+        """The JSON text of an API request. Returns None after refusing a
+        request that is not JSON, has no stated length or is too large."""
+        content_type = self.headers.get('Content-Type', '').split(';')[0].strip().lower()
+        if content_type != 'application/json':
+            self._refuse(415, 'Requests must be JSON.')
+            return None
+        if self.headers.get('Transfer-Encoding'):
+            self._refuse(400, 'Unsupported request encoding.')
+            return None
+        try:
+            length = int(self.headers.get('Content-Length', ''))
+        except ValueError:
+            self._refuse(411, 'Missing request length.')
+            return None
+        if not 0 <= length <= self.MAX_BODY_BYTES:
+            self._refuse(413, 'This is larger than CipherShare accepts.')
+            return None
+        body = self.rfile.read(length)
+        if len(body) != length:
+            self._refuse(400, 'Incomplete request.')
+            return None
+        return body
+
+    def _call_api(self, name: str, payload):
+        """Run one API call and send its answer: 200 with the result, 400 with
+        a message the user can act on, or 500 for a fault inside the program."""
         try:
             result = self.server.api.call(name, payload)
         except CipherShareError as ex:
@@ -130,7 +149,12 @@ class RequestHandler(BaseHTTPRequestHandler):
     def _method_not_allowed(self):
         self._refuse(405, 'Method not allowed.')
 
-    do_HEAD = do_PUT = do_DELETE = do_PATCH = do_OPTIONS = _method_not_allowed
+    # Only GET and POST are answered.
+    do_HEAD = _method_not_allowed
+    do_PUT = _method_not_allowed
+    do_DELETE = _method_not_allowed
+    do_PATCH = _method_not_allowed
+    do_OPTIONS = _method_not_allowed
 
     def _presence(self):
         """Held open for as long as the page lives; closing the window ends it."""

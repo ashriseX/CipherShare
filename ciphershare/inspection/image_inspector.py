@@ -19,7 +19,9 @@ class ImageInspector(ContentInspector):
         return kind.key in self.KINDS
 
     def inspect(self, data: bytes, report: InspectionReport) -> None:
-        width, height, end = getattr(self, '_' + report.kind.key)(data, report)
+        readers = {'png': self._png, 'jpeg': self._jpeg, 'gif': self._gif, 'bmp': self._bmp,
+                   'webp': self._webp}
+        width, height, end = readers[report.kind.key](data, report)
         if width and height:
             report.describe('Picture size', f'{width:,} × {height:,} pixels')
             if width * height > self.HUGE_PIXELS:

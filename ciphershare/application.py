@@ -43,9 +43,13 @@ class Application:
         if sys.stdout is not None:      # there is no console under pythonw
             print(text, flush=True)
 
+    def _on_ctrl_c(self, signal_number, frame):
+        """Ctrl+C in the console asks the program to stop."""
+        self.stop_event.set()
+
     def run(self) -> int:
         try:
-            signal.signal(signal.SIGINT, lambda *_: self.stop_event.set())
+            signal.signal(signal.SIGINT, self._on_ctrl_c)
         except ValueError:
             pass                        # not the main thread
         self.server.start()

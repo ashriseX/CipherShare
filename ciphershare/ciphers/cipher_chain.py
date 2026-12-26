@@ -13,16 +13,18 @@ class CipherChain:
 
     def encrypt(self, text: str):
         """Return (ciphertext, time taken by each stage)."""
-        return self._run(text, self.stages, 'encrypt')
+        timings = dict.fromkeys(self.STAGE_TIMINGS, 0.0)
+        for stage in self.stages:
+            watch = Stopwatch()
+            text = stage.encrypt(text)
+            timings[stage.timing_key] = watch.elapsed_ms()
+        return text, timings
 
     def decrypt(self, text: str):
         """Return (plaintext, time taken by each stage)."""
-        return self._run(text, reversed(self.stages), 'decrypt')
-
-    def _run(self, text, stages, operation):
         timings = dict.fromkeys(self.STAGE_TIMINGS, 0.0)
-        for stage in stages:
+        for stage in reversed(self.stages):     # undo the last stage first
             watch = Stopwatch()
-            text = getattr(stage, operation)(text)
+            text = stage.decrypt(text)
             timings[stage.timing_key] = watch.elapsed_ms()
         return text, timings

@@ -26,15 +26,16 @@ class SettingsSeal:
 
     @classmethod
     def _wrapping_key(cls, auth_key: bytes, salt: bytes) -> bytes:
-        return HKDF(algorithm=hashes.SHA256(), length=32, salt=salt,
-                    info=cls.HKDF_INFO).derive(auth_key)
+        """HKDF-SHA256 turns the HMAC secret and a salt into an AES-256 key."""
+        hkdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=cls.HKDF_INFO)
+        return hkdf.derive(auth_key)
 
     @classmethod
     def seal(cls, auth_key: bytes, algorithm: str, settings: ClassicalSettings) -> dict:
         salt = secrets.token_bytes(16)
         nonce = secrets.token_bytes(12)
-        encrypted = AESGCM(cls._wrapping_key(auth_key, salt)).encrypt(
-            nonce, Codec.canonical(settings.sealed_form(algorithm)), cls.ASSOCIATED_DATA)
+        plain = Codec.canonical(settings.sealed_form(algorithm))
+        encrypted = AESGCM(cls._wrapping_key(auth_key, salt)).encrypt(nonce, plain, cls.ASSOCIATED_DATA)
         return {'salt': Codec.b64(salt), 'nonce': Codec.b64(nonce), 'data': Codec.b64(encrypted)}
 
     @classmethod
@@ -43,9 +44,9 @@ class SettingsSeal:
         sealed = package.header['wrapped_keys']
         try:
             key = cls._wrapping_key(auth_key, Codec.unb64(sealed['salt']))
-            settings = json.loads(AESGCM(key).decrypt(
-                Codec.unb64(sealed['nonce']), Codec.unb64(sealed['data']), cls.ASSOCIATED_DATA))
-            return ClassicalSettings.from_sealed_form(package.algorithm, settings)
+            plain = AESGCM(key).decrypt(Codec.unb64(sealed['nonce']), Codec.unb64(sealed['data']),
+                                        cls.ASSOCIATED_DATA)
+            return ClassicalSettings.from_sealed_form(package.algorithm, json.loads(plain))
         except (InvalidTag, KeyError, ValueError, TypeError, UnicodeError) as ex:
             raise CipherShareError(
                 'Could not unlock the encryption settings. Wrong key or damaged package.') from ex

@@ -56,6 +56,7 @@ class ExecutableInspector(ContentInspector):
     VERSION_FIELDS = (('CompanyName', 'Company named in the file'), ('ProductName', 'Product name'),
                       ('FileDescription', 'Description'), ('FileVersion', 'Version'),
                       ('OriginalFilename', 'Original file name'))
+    RUNNABLE, WRITABLE = 0x20000000, 0x80000000      # section flags
     MAX_SECTIONS = 96
     MAX_LIBRARIES = 300
     MAX_FUNCTIONS = 8000
@@ -83,13 +84,12 @@ class ExecutableInspector(ContentInspector):
         wide = magic == 0x20b
         subsystem, = struct.unpack_from('<H', data, optional + 68)
         directories = optional + (112 if wide else 96)
-        directory_count = min(struct.unpack_from('<I', data, directories - 4)[0], 16) \
-            if directories <= len(data) else 0
+        directory_count = 0
+        if directories <= len(data):
+            directory_count = min(struct.unpack_from('<I', data, directories - 4)[0], 16)
 
         def directory(index):
-            if index >= directory_count or directories + index * 8 + 8 > len(data):
-                return 0, 0
-            return struct.unpack_from('<II', data, directories + index * 8)
+            return self._directory_entry(data, directories, directory_count, index)
 
         sections = self._sections(data, optional + optional_size, section_count)
         bits = self.MACHINES.get(machine, 'unknown processor')
@@ -128,6 +128,15 @@ class ExecutableInspector(ContentInspector):
                         'do the same.')
 
     # ------------------------------------------------------------ parts
+    @staticmethod
+    def _directory_entry(data, table_start, count, index):
+        """(address, size) of one entry in the program's table of data
+        directories: entry 1 is the import list, 4 the signature, 14 the .NET
+        header. (0, 0) when the program has no such entry."""
+        if index >= count or table_start + index * 8 + 8 > len(data):
+            return 0, 0
+        return struct.unpack_from('<II', data, table_start + index * 8)
+
     def _sections(self, data, start, count) -> list:
         sections = []
         for index in range(min(count, self.MAX_SECTIONS)):
@@ -180,17 +189,21 @@ class ExecutableInspector(ContentInspector):
                         'The real program is compressed inside and only unpacks itself when it runs, so '
                         'its contents cannot be read here. Packing is legal, and it is also the usual '
                         'way to hide malware from scanners.', Finding.BEHAVIOUR)
-        dense = [section.name or '(unnamed)' for section in sections[:self.MAX_MEASURED_SECTIONS]
-                 if section.raw_size >= 4096 and section.flags & 0x20000000
-                 and InspectionReport.entropy_of(
-                     data[section.raw_pointer:section.raw_pointer + min(section.raw_size, self.SAMPLE_BYTES)]
-                 ) > 7.2]
+        # Code that is nearly random (high entropy) is compressed or encrypted.
+        dense = []
+        for section in sections[:self.MAX_MEASURED_SECTIONS]:
+            if section.raw_size < 4096 or not section.flags & self.RUNNABLE:
+                continue
+            sample = data[section.raw_pointer:section.raw_pointer + min(section.raw_size, self.SAMPLE_BYTES)]
+            if InspectionReport.entropy_of(sample) > 7.2:
+                dense.append(section.name or '(unnamed)')
         if dense and not packers:
             report.warn('Its program code looks compressed or encrypted',
                         f'Code in {", ".join(dense[:4])} is nearly random, which means the real '
                         'instructions are hidden until the program runs.', Finding.BEHAVIOUR)
-        if any(section.flags & 0x80000000 and section.flags & 0x20000000 for section in sections) \
-                and not packers:
+        rewritable = any(section.flags & self.WRITABLE and section.flags & self.RUNNABLE
+                         for section in sections)
+        if rewritable and not packers:
             report.note('Can rewrite its own code while running',
                         'A part of the program is both writable and runnable. Packed and self-changing '
                         'programs are built this way.', Finding.BEHAVIOUR)

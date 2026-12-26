@@ -17,6 +17,8 @@ class HybridAttack:
     """
 
     MAX_KEYWORDS = 15
+    CANDIDATES_PER_KEYWORD = 4
+    MAX_CANDIDATES = 10
 
     def __init__(self, transposition_guesses, max_key_length: int = 12, budget_seconds: float = 6,
                  stop_event=None):
@@ -25,7 +27,7 @@ class HybridAttack:
             try:
                 keyword = ClassicalCipher.validate_keyword(guess, 'Attack transposition candidate')
             except CipherShareError:
-                continue
+                continue        # a guess that cannot be a keyword is skipped
             if keyword not in self.keywords:
                 self.keywords.append(keyword)
         if not self.keywords:
@@ -37,20 +39,25 @@ class HybridAttack:
     def candidates(self, ciphertext: str):
         """Return (ranked candidates, keys tried, key-length estimates of the last keyword)."""
         start = perf_counter()
-        candidates, attempts, lengths = [], 0, []
+        candidates = []
+        attempts = 0
+        lengths = []
         for keyword in self.keywords[:self.MAX_KEYWORDS]:
-            if (self.stop_event and self.stop_event.is_set()) or perf_counter() - start > self.budget_seconds:
+            cancelled = self.stop_event is not None and self.stop_event.is_set()
+            if cancelled or perf_counter() - start > self.budget_seconds:
                 break
+            # Undo the transposition with this guess; a Vigenère cipher is left.
             intermediate = ColumnarTranspositionCipher(keyword).decrypt(ciphertext)
             remaining = max(.25, self.budget_seconds - (perf_counter() - start))
+            attack = VigenereAttack(self.max_key_length, remaining, self.stop_event)
             try:
-                found, tries, lengths = VigenereAttack(self.max_key_length, remaining,
-                                                       self.stop_event).candidates(intermediate)
+                found, tries, lengths = attack.candidates(intermediate)
             except CipherShareError:
                 continue
             attempts += tries
-            for candidate in found[:4]:
+            for candidate in found[:self.CANDIDATES_PER_KEYWORD]:
                 candidates.append({'key': f'Transposition={keyword} | effective Vigenère={candidate["key"]}',
                                    'plain': candidate['plain'], 'score': candidate['score'],
                                    'ioc': candidate.get('ioc', 0)})
-        return sorted(candidates, key=lambda c: c['score'])[:10], attempts, lengths
+        candidates.sort(key=lambda candidate: candidate['score'])
+        return candidates[:self.MAX_CANDIDATES], attempts, lengths

@@ -49,7 +49,9 @@ class Inputs:
         value = self._payload.get(name, default)
         if type(value) is not int:
             raise CipherShareError(f'Invalid number: {name}.')
-        if (low is not None and value < low) or (high is not None and value > high):
+        if low is not None and value < low:
+            raise CipherShareError(f'Number out of range: {name}.')
+        if high is not None and value > high:
             raise CipherShareError(f'Number out of range: {name}.')
         return value
 
@@ -91,6 +93,7 @@ class Inputs:
         value = self._payload.get(name, [])
         if not isinstance(value, list) or len(value) > max_items:
             raise CipherShareError(f'Invalid list: {name}.')
-        if any(not isinstance(item, str) or len(item) > limit for item in value):
-            raise CipherShareError(f'Invalid list: {name}.')
+        for item in value:
+            if not isinstance(item, str) or len(item) > limit:
+                raise CipherShareError(f'Invalid list: {name}.')
         return value

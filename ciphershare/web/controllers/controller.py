@@ -39,8 +39,9 @@ class Controller(ABC):
             return {'fingerprint': fingerprint, 'known': False, 'own': False, 'verified': False,
                     'owner': '', 'fingerprint_text': PublicKey.format_fingerprint(fingerprint, '\n'),
                     'short': PublicKey.format_fingerprint(fingerprint, ' ')[:19]}
-        own = store.is_own(fingerprint)
-        return {**self.describe_key(public, own, store.is_verified(fingerprint)), 'known': True}
+        answer = self.describe_key(public, store.is_own(fingerprint), store.is_verified(fingerprint))
+        answer['known'] = True
+        return answer
 
     def describe_signature(self, package: Package):
         """Who a package says signed it, and what this computer can tell about

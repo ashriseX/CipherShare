@@ -31,6 +31,7 @@ class ActivityLog:
                   'outcome': outcome, 'details': details}
         with self._lock:
             self._records.append(record)
+            # Keep only the newest MAX_RECORDS records: delete everything before them.
             del self._records[:-self.MAX_RECORDS]
         return record
 

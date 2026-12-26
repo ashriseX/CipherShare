@@ -22,9 +22,12 @@ class TamperTest:
         """The parts this package has: every package has the first three, a
         post-quantum one a key block, a signed one a signature."""
         package = Package.parse(package)
-        return tuple(field for field in cls.FIELDS
-                     if (field != 'kem' or package.is_post_quantum)
-                     and (field != 'signature' or package.is_signed))
+        fields = ['ciphertext', 'tag', 'header']
+        if package.is_post_quantum:
+            fields.append('kem')
+        if package.is_signed:
+            fields.append('signature')
+        return tuple(fields)
 
     @staticmethod
     def _flip_first_bit(value: str) -> str:

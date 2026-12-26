@@ -1,0 +1,85 @@
+CipherShare 3.1.0 - how to run it
+=================================
+
+CipherShare encrypts a file before you send it (over WhatsApp or any other
+way), opens encrypted files you receive, shows who signed a file, and checks a
+received file for warning signs before you open it. It runs only on your own
+computer; nothing is uploaded.
+
+
+What you need
+-------------
+
+  - A Windows PC (built and tested on Windows 11). It does not run on a phone.
+  - Python 3 (built and tested with Python 3.13).
+  - The "cryptography" package for Python (step 3 below installs it).
+
+
+First time only
+---------------
+
+  1. Unzip it. Right-click CipherShare.zip and choose "Extract All".
+     Do not start it from inside the zip.
+
+  2. Install Python if you do not have it yet:
+         https://www.python.org/downloads/
+     If the installer shows a box "Add python.exe to PATH", tick it.
+
+  3. Open the extracted CipherShare folder (the one this file is in), click
+     the address bar of the folder window, type  cmd  and press Enter.
+     In the window that opens, type this and press Enter:
+
+         python -m pip install --upgrade cryptography
+
+     If it says "python" is not recognised, use  py  instead of  python :
+
+         py -m pip install --upgrade cryptography
+
+
+Starting it
+-----------
+
+  Double-click  CipherShare.pyw
+
+  A CipherShare window opens (it uses Microsoft Edge or Google Chrome for the
+  window). Closing that window stops the program a few seconds later.
+
+  If nothing opens, start it from the cmd window of step 3 instead. This way
+  it also tells you what is wrong:
+
+         python run.py
+
+
+First steps
+-----------
+
+  1. Keys     Create your key pair (a name and a passphrase). Use "Share
+              public key" to send the public half to the people you exchange
+              files with, and add the public key files (.cspub) they send you.
+              Never send anyone your private key or your passphrase.
+
+  2. Encrypt  Choose a file, choose who it is for, press "Encrypt file".
+              Tick "Sign it" and enter your passphrase if the receiver should
+              be able to see that the file really comes from you.
+              "Share to WhatsApp" opens the Windows share window with the
+              encrypted package attached: pick WhatsApp, pick the chat, Send.
+
+  3. Decrypt  Drop a package you received and enter your passphrase. For a
+              signed package the page says who signed it (you need that
+              person's public key for this). The file is checked for warning
+              signs before you save it.
+
+  4. Scan     Drop any file you received, encrypted or not, to see what it
+              really is before you open it.
+
+
+Good to know
+------------
+
+  - Your keys are kept in a folder named CipherShare inside your user folder,
+    not in this folder. Deleting or replacing this folder does not delete them.
+  - Each person creates their own key pair. No keys come with this package.
+  - If you forget your passphrase, files encrypted for you cannot be opened.
+  - Everyone should use this version. Older copies of CipherShare cannot read
+    signed files or the key files this version makes.
+  - README.md in this folder explains everything in more detail.

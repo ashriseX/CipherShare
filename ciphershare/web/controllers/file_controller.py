@@ -86,6 +86,17 @@ class FileController(Controller):
         on this computer."""
         return self._describe_package(Package.parse(inputs.package_text()))
 
+    @staticmethod
+    def _decrypt_note(package: Package, signature) -> str:
+        """The line the activity log keeps about an opened package."""
+        if signature and signature['state'] == 'valid':
+            return f'authentic; signed by {signature["signer"]["owner"]}'
+        if signature:
+            return 'authentic; signature not checked, the signer\'s key is not here'
+        if package.is_post_quantum:
+            return 'authentic; not signed'
+        return 'authentic'
+
     def decrypt(self, inputs):
         services = self.services
         package = Package.parse(inputs.package_text())
@@ -97,14 +108,8 @@ class FileController(Controller):
                              details=str(ex).splitlines()[0][:160])
             raise
         signature = self.describe_signature(package)
-        details = 'authentic'
-        if signature and signature['state'] == 'valid':
-            details += f'; signed by {signature["signer"]["owner"]}'
-        elif signature:
-            details += '; signature not checked, the signer\'s key is not here'
-        elif package.is_post_quantum:
-            details += '; not signed'
-        services.log.add('decrypt', package.algorithm, len(data), metrics, details=details)
+        services.log.add('decrypt', package.algorithm, len(data), metrics,
+                         details=self._decrypt_note(package, signature))
         name = FileName.safe(package.original_name)
         # The content could not be looked at while it was encrypted, so it is checked now,
         # before the page offers to save it.

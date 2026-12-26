@@ -23,7 +23,7 @@ class JobRunner:
         """``work(job)`` returns the result; it should watch ``job.cancel_event``."""
         with self._lock:
             self._forget_old()
-            if sum(job.state == 'running' for job in self._jobs.values()) >= self.MAX_RUNNING:
+            if self._running_count() >= self.MAX_RUNNING:
                 raise CipherShareError('Another analysis is still running. Wait for it or cancel it first.')
             job = Job(kind)
             self._jobs[job.id] = job
@@ -42,10 +42,21 @@ class JobRunner:
         else:
             job.finish('done', result=result)
 
+    def _running_count(self) -> int:
+        count = 0
+        for job in self._jobs.values():
+            if job.state == 'running':
+                count += 1
+        return count
+
     def _forget_old(self):
+        """Drop the jobs that finished more than KEEP_SECONDS ago."""
         cutoff = time.monotonic() - self.KEEP_SECONDS
-        for job_id in [i for i, job in self._jobs.items()
-                       if job.finished_at is not None and job.finished_at < cutoff]:
+        old = []
+        for job_id, job in self._jobs.items():
+            if job.finished_at is not None and job.finished_at < cutoff:
+                old.append(job_id)
+        for job_id in old:
             del self._jobs[job_id]
 
     def get(self, job_id) -> Job:

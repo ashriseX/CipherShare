@@ -37,17 +37,13 @@ class Engine(ABC):
             raise CipherShareError('Input must be file bytes.')
         if len(data) > Limits.MAX_FILE_BYTES:
             raise CipherShareError('File exceeds 8 MiB limit for the educational application.')
-        text = None
         if not self.any_file_type:
-            try:
-                text = data.decode('utf-8')
-            except UnicodeDecodeError as ex:
-                raise CipherShareError('File must contain valid UTF-8 text.') from ex
+            self._require_text(data, 'File must contain valid UTF-8 text.')
         total = Stopwatch()
         header = PackageHeader.create(self.algorithm, filename, data)
         metrics = {'caesar_ms': 0.0, 'vigenere_ms': 0.0, 'transposition_ms': 0.0,
                    'cipher_ms': 0.0, 'auth_ms': 0.0, 'total_ms': 0.0}
-        document = self._seal(data, text, header, metrics, credentials)
+        document = self._seal(data, header, metrics, credentials)
         metrics['total_ms'] = total.elapsed_ms()
         return Package(document), metrics
 
@@ -61,10 +57,7 @@ class Engine(ABC):
         if len(data) != package.original_bytes:
             raise CipherShareError('Recovered size mismatch; no output saved.')
         if package.header['encoding'] == 'utf-8':
-            try:
-                data.decode('utf-8')
-            except UnicodeDecodeError as ex:
-                raise CipherShareError('Recovered file is not valid UTF-8.') from ex
+            self._require_text(data, 'Recovered file is not valid UTF-8.')
         metrics['total_ms'] = total.elapsed_ms()
         return data, metrics
 
@@ -76,15 +69,24 @@ class Engine(ABC):
         self._authenticate(package, credentials)
         return watch.elapsed_ms()
 
+    # ------------------------------------------------------------ shared checks
     def _own_package(self, package) -> Package:
+        """The validated package, which must have been made by this engine."""
         package = Package.parse(package)
         if package.algorithm != self.algorithm:
             raise CipherShareError(f'Package uses {package.algorithm}, not {self.algorithm}.')
         return package
 
+    @staticmethod
+    def _require_text(data: bytes, message: str):
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError as ex:
+            raise CipherShareError(message) from ex
+
     # ------------------------------------------------------------ for subclasses
     @abstractmethod
-    def _seal(self, data: bytes, text, header: dict, metrics: dict, credentials: Credentials) -> dict:
+    def _seal(self, data: bytes, header: dict, metrics: dict, credentials: Credentials) -> dict:
         """Encrypt and return the finished package document."""
 
     @abstractmethod

@@ -37,6 +37,7 @@ class ClassicalEngine(Engine):
         self.algorithm = algorithm
         self.label, self.summary = self.LABELS[algorithm]
 
+    # ------------------------------------------------------------ the two HMAC tags
     @classmethod
     def auth_material(cls, header: dict, cipher_bytes: bytes, plaintext_tag: bytes) -> bytes:
         """Everything the package HMAC covers, with lengths so fields cannot run together."""
@@ -45,49 +46,61 @@ class ClassicalEngine(Engine):
                 + len(cipher_bytes).to_bytes(8, 'big') + cipher_bytes + plaintext_tag)
 
     @classmethod
+    def _package_tag(cls, key: bytes, header: dict, cipher_bytes: bytes, plaintext_tag: bytes) -> bytes:
+        """HMAC over the whole package: any change to it changes this tag."""
+        return hmac.new(key, cls.auth_material(header, cipher_bytes, plaintext_tag), hashlib.sha256).digest()
+
+    @classmethod
     def _plaintext_tag(cls, key: bytes, data: bytes) -> bytes:
+        """HMAC over the original file: shows that decryption gave it back exactly."""
         return hmac.new(key, cls.PLAINTEXT_LABEL + data, hashlib.sha256).digest()
 
-    def _seal(self, data, text, header, metrics, credentials):
+    # ------------------------------------------------------------ encrypting
+    def _seal(self, data, header, metrics, credentials):
         key = HmacKey.parse(credentials.hmac_key)
         settings = (credentials.settings or ClassicalSettings()).validated_for(self.algorithm)
-        # Version 2 leaves the cipher stages unchanged. Only the sender-selected
-        # settings are sealed, so the recipient needs the HMAC secret, not the settings.
+        # 1. The cipher settings travel inside the package, sealed under the
+        #    HMAC secret, so the receiver needs that secret and nothing else.
         header['version'] = 2
         watch = Stopwatch()
         header['wrapped_keys'] = SettingsSeal.seal(key, self.algorithm, settings)
         metrics['key_wrap_ms'] = watch.elapsed_ms()
+        # 2. The classical cipher (or the chain of three) encrypts the text.
         watch = Stopwatch()
-        ciphertext, stage_times = settings.chain_for(self.algorithm).encrypt(text)
+        ciphertext, stage_times = settings.chain_for(self.algorithm).encrypt(data.decode('utf-8'))
         metrics.update(stage_times)
         metrics['cipher_ms'] = watch.elapsed_ms()
         cipher_bytes = ciphertext.encode('utf-8')
+        # 3. HMAC-SHA256 protects the original file and the whole package.
         watch = Stopwatch()
         plaintext_tag = self._plaintext_tag(key, data)
-        tag = hmac.new(key, self.auth_material(header, cipher_bytes, plaintext_tag), hashlib.sha256).digest()
+        tag = self._package_tag(key, header, cipher_bytes, plaintext_tag)
         metrics['auth_ms'] = watch.elapsed_ms()
         return {'magic': Package.MAGIC, 'header': header, 'ciphertext': Codec.b64(cipher_bytes),
                 'plaintext_check': Codec.b64(plaintext_tag), 'tag': Codec.b64(tag)}
 
+    # ------------------------------------------------------------ decrypting
     def _check_hmac(self, package: Package, key: bytes, message: str):
-        expected = hmac.new(key, self.auth_material(package.header, package.ciphertext,
-                                                    package.plaintext_check), hashlib.sha256).digest()
+        expected = self._package_tag(key, package.header, package.ciphertext, package.plaintext_check)
+        # compare_digest takes the same time whether the tags differ early or late.
         if not hmac.compare_digest(expected, package.tag):
             raise CipherShareError(message)
 
     def _open(self, package, metrics, credentials):
         key = HmacKey.parse(credentials.hmac_key)
+        # 1. Nothing is decrypted until the package HMAC has been checked.
         watch = Stopwatch()
         self._check_hmac(package, key, 'HMAC verification failed. Wrong authentication key or '
                                        'modified package; no output saved.')
         metrics['auth_ms'] = watch.elapsed_ms()
+        # 2. The cipher settings: exactly those the sender chose.
         if package.version == 2:
-            # Restore exactly the settings the sender chose while encrypting.
             watch = Stopwatch()
             settings = SettingsSeal.open(key, package)
             metrics['key_unlock_ms'] = watch.elapsed_ms()
         else:   # version 1 carried no settings: the receiver has to supply them
             settings = credentials.settings or ClassicalSettings()
+        # 3. The classical cipher decrypts the text.
         try:
             text = package.ciphertext.decode('utf-8')
         except UnicodeDecodeError as ex:
@@ -97,6 +110,7 @@ class ClassicalEngine(Engine):
         metrics.update(stage_times)
         metrics['cipher_ms'] = watch.elapsed_ms()
         data = text.encode('utf-8')
+        # 4. The result must be the file the sender encrypted.
         if not hmac.compare_digest(package.plaintext_check, self._plaintext_tag(key, data)):
             raise CipherShareError('Cipher keys did not recover the original file. No output saved.')
         return data

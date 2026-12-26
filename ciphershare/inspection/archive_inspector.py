@@ -69,13 +69,20 @@ class ArchiveInspector(ContentInspector):
                           f'{self._size(len(data))} becomes {self._size(unpacked)}. Archives like this '
                           '("decompression bombs") are made to fill a disk or freeze a scanner.',
                           Finding.BEHAVIOUR)
-        nested = [entry.name for entry in files if any(
-            kind.category == 'archive' for kind in FileKinds.for_extension(FileTypeDetector.extension(entry.name)))]
+        nested = [entry.name for entry in files if self._is_archive_name(entry.name)]
         if nested:
             report.note(f'Contains {len(nested)} more archive(s) inside',
                         f'{", ".join(nested[:4])}. What is in them is not listed here.')
         if directory.truncated:
             report.note(f'Only the first {ZipDirectory.MAX_ENTRIES:,} entries were checked')
+
+    @staticmethod
+    def _is_archive_name(name: str) -> bool:
+        """Whether a file name ends like an archive (.zip, .rar, ...)."""
+        for kind in FileKinds.for_extension(FileTypeDetector.extension(name)):
+            if kind.category == 'archive':
+                return True
+        return False
 
     @staticmethod
     def _closed(report):

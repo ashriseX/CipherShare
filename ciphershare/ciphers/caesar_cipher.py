@@ -15,6 +15,7 @@ class CaesarCipher(ClassicalCipher):
 
     @staticmethod
     def validate_shift(shift) -> int:
+        """The shift as a number. It may arrive as a number or as typed text."""
         message = 'Caesar shift must be an integer from 0 to 25.'
         if isinstance(shift, bool) or not re.fullmatch(r'\d{1,2}', str(shift).strip()):
             raise CipherShareError(message)
@@ -24,11 +25,7 @@ class CaesarCipher(ClassicalCipher):
         return number
 
     def encrypt(self, text: str) -> str:
-        return self._shifted(text, self.shift)
+        return ''.join(self.shift_letter(letter, self.shift) for letter in text)
 
     def decrypt(self, text: str) -> str:
-        return self._shifted(text, -self.shift)
-
-    def _shifted(self, text: str, delta: int) -> str:
-        shift_letter = self.shift_letter
-        return ''.join(shift_letter(c, delta) for c in text)
+        return ''.join(self.shift_letter(letter, -self.shift) for letter in text)

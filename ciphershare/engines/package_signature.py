@@ -30,10 +30,12 @@ class PackageSignature:
 
     @classmethod
     def message(cls, package: Package) -> bytes:
-        """The bytes that are signed. Both digests have a fixed length, and so
-        have the nonce and the tag, so the parts cannot be read two ways."""
-        return (cls.LABEL + b'\x00' + hashlib.sha256(package.header_bytes()).digest()
-                + hashlib.sha256(package.nonce + package.tag + package.ciphertext).digest())
+        """The bytes that are signed: a label, the SHA-256 of the header and
+        the SHA-256 of the encrypted content. Both digests have a fixed length,
+        and so have the nonce and the tag, so the parts cannot be read two ways."""
+        header_digest = hashlib.sha256(package.header_bytes()).digest()
+        content_digest = hashlib.sha256(package.nonce + package.tag + package.ciphertext).digest()
+        return cls.LABEL + b'\x00' + header_digest + content_digest
 
     @classmethod
     def sign(cls, package: Package, signer: KeyPair) -> dict:
@@ -42,8 +44,8 @@ class PackageSignature:
             raise CipherShareError('Unlock the key pair you want to sign with first.')
         if package.sender_fingerprint != signer.fingerprint:
             raise CipherShareError('The package does not name this key pair as its sender.')
-        ed25519, mldsa65 = signer.sign(cls.message(package))
-        return {'ed25519': Codec.b64(ed25519), 'mldsa65': Codec.b64(mldsa65)}
+        ed25519_signature, mldsa_signature = signer.sign(cls.message(package))
+        return {'ed25519': Codec.b64(ed25519_signature), 'mldsa65': Codec.b64(mldsa_signature)}
 
     @classmethod
     def verify(cls, package: Package, sender: PublicKey) -> None:
@@ -55,9 +57,9 @@ class PackageSignature:
             sender = sender.public
         if not isinstance(sender, PublicKey) or sender.fingerprint != package.sender_fingerprint:
             raise CipherShareError('That is not the public key this package names as its sender.')
-        block = package.signature
-        if not sender.verifies(cls.message(package), Codec.unb64(block['ed25519']),
-                               Codec.unb64(block['mldsa65'])):
+        ed25519_signature = Codec.unb64(package.signature['ed25519'])
+        mldsa_signature = Codec.unb64(package.signature['mldsa65'])
+        if not sender.verifies(cls.message(package), ed25519_signature, mldsa_signature):
             raise CipherShareError(
                 'The signature on this package does not match. The package was changed after it '
                 f'was signed, or it was not made by {sender.owner or "the key it names"}; '

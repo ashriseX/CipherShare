@@ -10,7 +10,6 @@ class PublicKeyFile:
     """Writes and reads public key files. They hold nothing secret."""
 
     EXTENSION = '.cspub'
-    SIGNING_FIELDS = ('ed25519', 'mldsa65')
 
     @staticmethod
     def to_document(key: PublicKey) -> dict:
@@ -32,20 +31,21 @@ class PublicKeyFile:
         """Read a .cspub document (file bytes, text or parsed JSON)."""
         PostQuantumSupport.require()
         try:
-            source = KeyDocument.load(
-                source, KeyDocument.PUBLIC_MAGIC, KeyDocument.PRIVATE_MAGIC,
-                'This is a PRIVATE key file. Choose the public key file (.cspub) instead.', 'public')
-            signing = {}
+            source = KeyDocument.load(source, 'public')
+            ed25519 = mldsa65 = b''
             if source['version'] == KeyDocument.SIGNING_VERSION:
-                signing = {name: Codec.unb64(source[name]) for name in cls.SIGNING_FIELDS}
-                if not all(signing.values()):
+                ed25519 = Codec.unb64(source['ed25519'])
+                mldsa65 = Codec.unb64(source['mldsa65'])
+                if not ed25519 or not mldsa65:
                     raise ValueError('empty signing key')
-            elif any(name in source for name in cls.SIGNING_FIELDS):
+            elif 'ed25519' in source or 'mldsa65' in source:
                 raise ValueError('signing keys in a version 1 file')
             return PublicKey(Codec.unb64(source['mlkem768']), Codec.unb64(source['x25519']),
                              PublicKey.validate_owner(source.get('owner')),
-                             str(source.get('created_utc', ''))[:40], **signing)
+                             str(source.get('created_utc', ''))[:40],
+                             ed25519=ed25519, mldsa65=mldsa65)
         except CipherShareError:
-            raise
+            raise       # already a readable message
         except (KeyError, TypeError, ValueError, RecursionError) as ex:
+            # a missing field, a wrong type, bad JSON or absurdly deep JSON
             raise CipherShareError('Invalid or damaged public key file.') from ex

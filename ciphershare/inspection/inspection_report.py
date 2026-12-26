@@ -45,10 +45,15 @@ class InspectionReport:
     def clean(cls, text, limit=None) -> str:
         """Text taken from a file, made safe to show: hidden characters are
         spelled out and control characters removed."""
-        text = cls.HIDDEN.sub(lambda match: f'[U+{ord(match.group()):04X}]', str(text))
+        text = cls.HIDDEN.sub(cls._spell_out, str(text))
         text = ' '.join(cls.CONTROL.sub(' ', text).split())
         limit = cls.MAX_VALUE_CHARS if limit is None else limit
         return text if len(text) <= limit else text[:limit - 1] + '…'
+
+    @staticmethod
+    def _spell_out(match) -> str:
+        """A hidden character written as its code, for example [U+202E]."""
+        return f'[U+{ord(match.group()):04X}]'
 
     @staticmethod
     def when(text) -> str:

@@ -84,8 +84,24 @@ class PdfInspector(ContentInspector):
                 continue
             budget -= len(unpacked)
             parts.append(unpacked)
-        return [self.ESCAPED.sub(lambda match: bytes([int(match.group(1), 16)]), part, self.MAX_ESCAPES)
-                for part in parts]
+        return [self.ESCAPED.sub(self._hex_escape, part, self.MAX_ESCAPES) for part in parts]
+
+    @staticmethod
+    def _hex_escape(match) -> bytes:
+        """In a PDF name, #41 stands for the byte 0x41."""
+        return bytes([int(match.group(1), 16)])
+
+    @staticmethod
+    def _octal_escape(match) -> bytes:
+        """In a PDF string, \\101 stands for the byte with octal code 101."""
+        return bytes([int(match.group(1), 8) & 255])
+
+    @staticmethod
+    def _letter_escape(match) -> bytes:
+        """In a PDF string, \\n, \\r and \\t are line breaks and tabs (shown as a
+        space); a backslash before anything else stands for that character."""
+        character = match.group(1)
+        return b' ' if character in (b'n', b'r', b't') else character
 
     def _matches(self, start, pattern, part):
         """Matches of ``pattern`` at the first places where ``start`` matches.
@@ -107,9 +123,8 @@ class PdfInspector(ContentInspector):
             except ValueError:
                 return ''
         else:
-            value = re.sub(rb'\\([0-7]{1,3})', lambda match: bytes([int(match.group(1), 8) & 255]), raw[1:-1])
-            value = re.sub(rb'\\(.)', lambda match: {b'n': b' ', b'r': b' ', b't': b' '}.get(
-                match.group(1), match.group(1)), value, flags=re.DOTALL)
+            value = re.sub(rb'\\([0-7]{1,3})', PdfInspector._octal_escape, raw[1:-1])
+            value = re.sub(rb'\\(.)', PdfInspector._letter_escape, value, flags=re.DOTALL)
         if value.startswith(b'\xfe\xff'):
             return value[2:].decode('utf-16-be', 'replace')
         return value.decode('utf-8', 'replace') if value.startswith(b'\xef\xbb\xbf') else value.decode('latin-1')

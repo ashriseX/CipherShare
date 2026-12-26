@@ -28,28 +28,37 @@ class AesGcmEngine(Engine):
     NONCE_BYTES = 12
     TAG_BYTES = 16
 
+    # ------------------------------------------------------------ AES-GCM itself
+    # The post-quantum engines use these two methods as well, with a file key
+    # of their own in place of the shared key.
     @classmethod
     def seal_bytes(cls, key: bytes, data: bytes, header: dict, metrics: dict) -> dict:
-        """AES-256-GCM over ``data`` with the header authenticated; the package document."""
-        nonce = secrets.token_bytes(cls.NONCE_BYTES)
+        """Encrypt ``data`` and return the package document."""
+        nonce = secrets.token_bytes(cls.NONCE_BYTES)     # fresh for every package, never reused
         watch = Stopwatch()
-        cipher_and_tag = AESGCM(key).encrypt(nonce, data, Codec.canonical(header))
+        # The library returns the ciphertext with the 16-byte tag on its end.
+        # The tag covers the data and the header, so neither can be changed.
+        sealed = AESGCM(key).encrypt(nonce, data, Codec.canonical(header))
         metrics['cipher_ms'] = watch.elapsed_ms()
-        return {'magic': Package.MAGIC, 'header': header,
-                'ciphertext': Codec.b64(cipher_and_tag[:-cls.TAG_BYTES]),
-                'nonce': Codec.b64(nonce), 'tag': Codec.b64(cipher_and_tag[-cls.TAG_BYTES:])}
+        ciphertext = sealed[:-cls.TAG_BYTES]
+        tag = sealed[-cls.TAG_BYTES:]
+        return {'magic': Package.MAGIC, 'header': header, 'ciphertext': Codec.b64(ciphertext),
+                'nonce': Codec.b64(nonce), 'tag': Codec.b64(tag)}
 
     @staticmethod
     def open_bytes(key: bytes, package: Package, message: str) -> bytes:
-        """Decrypt, which for GCM is also the authenticity check."""
+        """Decrypt a package. For GCM this is also the authenticity check: a
+        wrong key or any change to the package makes it fail with ``message``."""
         try:
             return AESGCM(key).decrypt(package.nonce, package.ciphertext + package.tag,
                                        package.header_bytes())
         except (InvalidTag, ValueError) as ex:
             raise CipherShareError(message) from ex
 
-    def _seal(self, data, text, header, metrics, credentials):
-        document = self.seal_bytes(AesKey.parse(credentials.aes_key), data, header, metrics)
+    # ------------------------------------------------------------ the engine
+    def _seal(self, data, header, metrics, credentials):
+        key = AesKey.parse(credentials.aes_key)
+        document = self.seal_bytes(key, data, header, metrics)
         metrics['auth_ms'] = 0.0   # GCM authentication is included in cipher_ms
         return document
 
@@ -62,4 +71,5 @@ class AesGcmEngine(Engine):
         return data
 
     def _authenticate(self, package, credentials):
-        self.open_bytes(AesKey.parse(credentials.aes_key), package, 'AES-GCM authentication failed.')
+        key = AesKey.parse(credentials.aes_key)
+        self.open_bytes(key, package, 'AES-GCM authentication failed.')
