@@ -6,7 +6,7 @@ CipherShare runs entirely on your own computer. The interface is a web page serv
 
 ## Demo video
 
-[Watch the demo](demo/CipherShare-demo.mp4) (6 minutes, 22 MB). It walks through how the code is organised, then encrypting and signing a file, decrypting it, scanning a file, managing keys, and the Compare, Attack, Integrity and Activity pages.
+[Download the demo video](demo/CipherShare-demo.mp4?raw=true) (MP4, 6 minutes, 22 MB). It walks through how the code is organised, then encrypting and signing a file, decrypting it, scanning a file, managing keys, and the Compare, Attack, Integrity and Activity pages.
 
 ## Start it
 
