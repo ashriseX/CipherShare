@@ -4,6 +4,10 @@ Encrypt a file, send the encrypted package over WhatsApp (or any other way), and
 
 CipherShare runs entirely on your own computer. The interface is a web page served to a window on this machine only; nothing is uploaded anywhere.
 
+## Demo video
+
+[Watch the demo](demo/CipherShare-demo.mp4) (6 minutes, 22 MB). It walks through how the code is organised, then encrypting and signing a file, decrypting it, scanning a file, managing keys, and the Compare, Attack, Integrity and Activity pages.
+
 ## Start it
 
 Double-click `CipherShare.pyw`, or run:
@@ -118,6 +122,7 @@ run.py            starts the program from a console
 CipherShare.pyw   starts it without a console
 tests/            unit tests, including packages recorded with the earlier version
 legacy/           the earlier single-file Tkinter program, kept for reference
+demo/             a recorded walkthrough of the program
 ```
 
 The interface (`ciphershare/web/static/`) is plain HTML, CSS and JavaScript modules with no build step and no third-party libraries: one class per page in `js/pages/`, shared controls in `js/ui/`.
